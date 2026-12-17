@@ -17,7 +17,7 @@
  */
 import { readdir, stat, unlink } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import pg from "pg";
+import { runScript, withAdminClient } from "./lib/db.mjs";
 
 /** Sammelt alle Dateien als "<verzeichnis>/<datei>" – dem Format von proof_image_url. */
 async function collectFiles(root) {
@@ -44,25 +44,14 @@ async function collectFiles(root) {
 async function main() {
   const doDelete = process.argv.includes("--delete");
 
-  const connectionString = process.env.DATABASE_ADMIN_URL;
-  if (!connectionString) {
-    throw new Error("DATABASE_ADMIN_URL ist nicht gesetzt.");
-  }
-
   const root = resolve(process.env.PROOFS_DIR ?? "/data/proofs");
 
-  const client = new pg.Client({ connectionString });
-  await client.connect();
-
-  let referenced;
-  try {
+  const referenced = await withAdminClient(async (client) => {
     const { rows } = await client.query(
       "SELECT proof_image_url FROM verified_plates WHERE proof_image_url IS NOT NULL",
     );
-    referenced = new Set(rows.map((row) => row.proof_image_url));
-  } finally {
-    await client.end();
-  }
+    return new Set(rows.map((row) => row.proof_image_url));
+  });
 
   const files = await collectFiles(root);
   const orphans = files.filter((file) => !referenced.has(file));
@@ -94,7 +83,4 @@ async function main() {
   console.log(`${orphans.length} verwaiste Datei(en) entfernt, ${bytes} Bytes freigegeben.`);
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+runScript(main);
