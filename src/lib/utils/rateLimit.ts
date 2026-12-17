@@ -35,8 +35,8 @@ export async function getClientIp(): Promise<string | null> {
     if (index >= 0 && parts[index]) return parts[index];
   }
 
-  // Fallback: ein einzelner, vom Proxy gesetzter Wert.
-  return headersList.get("x-real-ip")?.trim() || null;
+  // Kein Fallback auf X-Real-IP: Caddy setzt immer X-Forwarded-For, ohne Proxy wäre er fälschbar.
+  return null;
 }
 
 /**
