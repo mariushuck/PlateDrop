@@ -187,7 +187,13 @@ export async function uploadProof(
     const objectPath = await saveProof(user.id, plateId, file);
     // setProofPath filtert weiterhin über `user_id` und die RLS-Policy greift –
     // ein Fehlschlag hier ist also der Rennen-Fall und die Datei muss wieder weg.
-    const { updated, previousPath } = await setProofPath(user.id, plateId, objectPath);
+    const { updated, previousPath } = await setProofPath(user.id, plateId, objectPath).catch(
+      async (err: unknown) => {
+        // Ohne Eintrag zeigt nichts auf die Datei; prune-proofs.mjs räumt sonst später ab.
+        await deleteProof(objectPath).catch(() => {});
+        throw err;
+      },
+    );
 
     if (!updated) {
       await deleteProof(objectPath);

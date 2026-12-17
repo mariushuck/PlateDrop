@@ -19,6 +19,9 @@ import { readdir, stat, unlink } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { runScript, withAdminClient } from "./lib/db.mjs";
 
+/** Dateien jünger als eine Stunde bleiben unangetastet. */
+const GRACE_MS = 60 * 60 * 1000;
+
 /** Sammelt alle Dateien als "<verzeichnis>/<datei>" – dem Format von proof_image_url. */
 async function collectFiles(root) {
   const found = [];
@@ -54,20 +57,22 @@ async function main() {
   });
 
   const files = await collectFiles(root);
-  const orphans = files.filter((file) => !referenced.has(file));
+  // Ein frischer Upload ist geschrieben, bevor setProofPath committet: erst nach der Schonfrist verwaist.
+  const cutoff = Date.now() - GRACE_MS;
+  const orphans = [];
+  let bytes = 0;
+  for (const file of files) {
+    if (referenced.has(file)) continue;
+    const info = await stat(join(root, file)).catch(() => null);
+    if (!info || info.mtimeMs > cutoff) continue;
+    orphans.push(file);
+    bytes += info.size;
+    console.log(`  ${file}  (${info.size} Bytes)`);
+  }
 
   if (orphans.length === 0) {
     console.log(`${files.length} Datei(en) geprüft, keine verwaisten Dateien.`);
     return;
-  }
-
-  let bytes = 0;
-  for (const orphan of orphans) {
-    const size = await stat(join(root, orphan))
-      .then((s) => s.size)
-      .catch(() => 0);
-    bytes += size;
-    console.log(`  ${orphan}  (${size} Bytes)`);
   }
 
   if (!doDelete) {
