@@ -35,7 +35,7 @@ export default function SitesSection({
               {/* The link covers the whole row. */}
               <Link
                 href={`/o/${org.slug}/admin`}
-                className="flex-1 text-[17px] after:absolute after:inset-0"
+                className="flex-1 text-body after:absolute after:inset-0"
               >
                 {org.name} verwalten
               </Link>
@@ -46,8 +46,8 @@ export default function SitesSection({
             <li key={m.site_id} className="list-row flex-wrap">
               <Building2 className="h-5 w-5 shrink-0 text-secondary" aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <p className="text-[17px]">{m.site_name}</p>
-                <p className="text-[13px] text-secondary">
+                <p className="text-body">{m.site_name}</p>
+                <p className="text-footnote text-secondary">
                   {m.org_name}
                   {m.status === "pending" && (
                     <span className="text-warning">

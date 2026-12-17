@@ -27,8 +27,8 @@ export default async function SitePage({ params }: { params: Promise<{ token: st
     // Neutral: verrät nicht, ob es den Code gab oder er deaktiviert wurde.
     return (
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-3 px-4 py-16 text-center">
-        <h1 className="text-[22px] font-bold">Code nicht gültig</h1>
-        <p className="text-[15px] text-secondary">
+        <h1 className="text-title3 font-bold">Code nicht gültig</h1>
+        <p className="text-callout text-secondary">
           Dieser Code führt zu keinem aktiven Gelände. Eine Nachricht an ein beliebiges Kennzeichen
           kannst du trotzdem hinterlassen.
         </p>
@@ -45,12 +45,9 @@ export default async function SitePage({ params }: { params: Promise<{ token: st
   return (
     <div className="flex flex-1 flex-col">
       <NavBar>
-        <span className="truncate text-[17px] font-semibold">{site.orgName}</span>
+        <span className="truncate text-body font-semibold">{site.orgName}</span>
         {!user && (
-          <Link
-            href={`/login?next=/s/${token}`}
-            className="btn-plain text-[17px] active:opacity-60"
-          >
+          <Link href={`/login?next=/s/${token}`} className="btn-plain text-body active:opacity-60">
             Anmelden
           </Link>
         )}
@@ -59,7 +56,7 @@ export default async function SitePage({ params }: { params: Promise<{ token: st
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 pt-6 pb-8">
         <div>
           <h1 className="large-title">{site.siteName}</h1>
-          <p className="mt-1 text-[17px] text-secondary">
+          <p className="mt-1 text-body text-secondary">
             Nachricht an ein Fahrzeug auf diesem Gelände
           </p>
         </div>
@@ -72,7 +69,7 @@ export default async function SitePage({ params }: { params: Promise<{ token: st
 
         <section>
           <h2 className="section-header">Selbst erreichbar sein</h2>
-          <div className="inset-group p-4 text-[15px]">
+          <div className="inset-group p-4 text-callout">
             {!user ? (
               <p>
                 Du parkst hier regelmäßig?{" "}

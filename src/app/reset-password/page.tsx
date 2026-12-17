@@ -18,7 +18,7 @@ export default async function ResetPasswordPage({
   return (
     <div className="flex flex-1 flex-col">
       <NavBar>
-        <Link href="/" className="text-[17px] font-semibold active:opacity-60">
+        <Link href="/" className="wordmark active:opacity-60">
           PlateDrop
         </Link>
       </NavBar>
@@ -27,7 +27,7 @@ export default async function ResetPasswordPage({
         <h1 className="large-title mb-6">Neues Passwort</h1>
 
         {!token || error ? (
-          <div className="inset-group p-4 text-[15px]" role="alert">
+          <div className="inset-group p-4 text-callout" role="alert">
             <p className="text-danger">
               Der Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.
             </p>

@@ -29,7 +29,7 @@ export default function MessageActions({ messageId }: { messageId: string }) {
     <div className="mt-2 space-y-2">
       {reporting ? (
         <div className="space-y-2">
-          <p className="text-[13px] text-secondary">Grund der Meldung</p>
+          <p className="text-footnote text-secondary">Grund der Meldung</p>
           <div className="flex flex-wrap gap-2">
             {REPORT_REASONS.map((reason) => (
               <button
@@ -58,7 +58,7 @@ export default function MessageActions({ messageId }: { messageId: string }) {
             type="button"
             disabled={isPending}
             onClick={() => run(() => hideMessageAction(messageId))}
-            className="flex items-center gap-1.5 py-1 text-[15px] text-tint active:opacity-60 disabled:opacity-40"
+            className="flex items-center gap-1.5 py-1 text-callout text-tint active:opacity-60 disabled:opacity-40"
           >
             <EyeOff className="h-4 w-4" />
             Ausblenden
@@ -67,7 +67,7 @@ export default function MessageActions({ messageId }: { messageId: string }) {
             type="button"
             disabled={isPending}
             onClick={() => setReporting(true)}
-            className="flex items-center gap-1.5 py-1 text-[15px] text-tint active:opacity-60 disabled:opacity-40"
+            className="flex items-center gap-1.5 py-1 text-callout text-tint active:opacity-60 disabled:opacity-40"
           >
             <Flag className="h-4 w-4" />
             Melden
@@ -75,7 +75,7 @@ export default function MessageActions({ messageId }: { messageId: string }) {
         </div>
       )}
       {error && (
-        <p className="text-[15px] text-danger" role="alert">
+        <p className="text-callout text-danger" role="alert">
           {error}
         </p>
       )}

@@ -42,7 +42,7 @@ export default function ClaimPlateForm({ action, hiddenFields }: ClaimPlateFormP
   return (
     <div className="space-y-4">
       {showSuccess && (
-        <p className="flex items-center gap-2 text-[15px] font-medium text-success" role="status">
+        <p className="flex items-center gap-2 text-callout font-medium text-success" role="status">
           <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
           Kennzeichen erfolgreich registriert! ✓
         </p>
@@ -54,7 +54,7 @@ export default function ClaimPlateForm({ action, hiddenFields }: ClaimPlateFormP
             <input key={name} type="hidden" name={name} value={value} />
           ))}
         <div>
-          <label htmlFor={inputId} className="mb-1.5 block text-[15px] text-secondary">
+          <label htmlFor={inputId} className="mb-1.5 block text-callout text-secondary">
             Kennzeichen
           </label>
           <div className="plate-field">
@@ -73,22 +73,24 @@ export default function ClaimPlateForm({ action, hiddenFields }: ClaimPlateFormP
             {plate.valid && (
               // The plate stays white in dark mode, so the check keeps the light-mode green.
               <Check
-                className="mr-3 shrink-0 self-center text-[#248a3d]"
+                className="mr-3 shrink-0 self-center text-[#007a4c]"
                 size={24}
                 strokeWidth={3}
               />
             )}
           </div>
           {plate.error ? (
-            <p className="mt-1.5 text-[13px] text-danger">{plate.error}</p>
+            <p className="mt-1.5 text-footnote text-danger">{plate.error}</p>
           ) : (
-            plate.district && <p className="mt-1.5 text-[13px] text-secondary">{plate.district}</p>
+            plate.district && (
+              <p className="mt-1.5 text-footnote text-secondary">{plate.district}</p>
+            )
           )}
           <PlateChoice candidates={plate.candidates} onPick={setPlate} />
         </div>
 
         {state?.error && (
-          <p role="alert" className="text-[15px] text-danger">
+          <p role="alert" className="text-callout text-danger">
             {state.error}
           </p>
         )}

@@ -47,7 +47,7 @@ export function BottomNav() {
               }`}
             >
               <Icon size={24} strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
-              <span className="text-[10px] font-medium leading-tight">{label}</span>
+              <span className="text-caption font-medium leading-tight">{label}</span>
             </Link>
           );
         })}

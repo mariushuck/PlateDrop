@@ -15,7 +15,7 @@ export default function NotificationSettingsForm({ initial }: { initial: Notific
     <section>
       <h2 className="section-header">Benachrichtigungen</h2>
       <form action={action} className="inset-group">
-        <label className="list-row cursor-pointer justify-between text-[17px]">
+        <label className="list-row cursor-pointer justify-between text-body">
           E-Mail bei neuen Nachrichten
           <input
             type="checkbox"
@@ -28,9 +28,9 @@ export default function NotificationSettingsForm({ initial }: { initial: Notific
 
         <fieldset className="list-row flex-col items-stretch gap-2">
           <legend className="sr-only">Ruhezeiten</legend>
-          <div className="flex items-center justify-between gap-3 text-[17px]">
+          <div className="flex items-center justify-between gap-3 text-body">
             <span aria-hidden="true">Ruhezeiten</span>
-            <div className="flex items-center gap-2 text-[15px] text-secondary">
+            <div className="flex items-center gap-2 text-callout text-secondary">
               <select
                 name="quietStart"
                 aria-label="Ruhezeit ab"
@@ -66,11 +66,11 @@ export default function NotificationSettingsForm({ initial }: { initial: Notific
 
         <div className="list-row flex-col items-stretch gap-2">
           {state.error && (
-            <p className="text-[15px] text-danger" role="alert">
+            <p className="text-callout text-danger" role="alert">
               {state.error}
             </p>
           )}
-          {state.success && <p className="text-[15px] text-success">Gespeichert.</p>}
+          {state.success && <p className="text-callout text-success">Gespeichert.</p>}
           <button type="submit" disabled={pending} className="btn btn-primary w-full">
             {pending ? "Wird gespeichert..." : "Speichern"}
           </button>

@@ -25,8 +25,8 @@ import {
 } from "./actions";
 
 const card = "inset-group p-4";
-const heading = "mb-3 text-[20px] font-semibold";
-const muted = "text-[15px] text-secondary";
+const heading = "mb-3 text-headline font-semibold";
+const muted = "text-callout text-secondary";
 const input = "field";
 
 /**
@@ -64,7 +64,7 @@ export default async function OrgAdminPage({ params }: { params: Promise<{ slug:
           <ul className="space-y-5">
             {pendingMembers.map((m) => (
               <li key={`${m.site_id}-${m.user_id}`} className="space-y-2">
-                <p className="text-[15px]">
+                <p className="text-callout">
                   <span className="font-semibold">{who(m)}</span> möchte {m.site_name} beitreten
                 </p>
                 <div className="flex gap-2">
@@ -83,7 +83,7 @@ export default async function OrgAdminPage({ params }: { params: Promise<{ slug:
             ))}
             {pendingPlates.map((p) => (
               <li key={p.id} className="space-y-2">
-                <p className="flex flex-wrap items-center gap-2 text-[15px]">
+                <p className="flex flex-wrap items-center gap-2 text-callout">
                   <span className="plate">{p.plate_number}</span> für {who(p)}
                 </p>
                 <div className="flex gap-2">
@@ -113,7 +113,7 @@ export default async function OrgAdminPage({ params }: { params: Promise<{ slug:
             {activeMembers.map((m) => (
               <li
                 key={`${m.site_id}-${m.user_id}`}
-                className="flex flex-wrap items-center justify-between gap-2 text-[15px]"
+                className="flex flex-wrap items-center justify-between gap-2 text-callout"
               >
                 <span>
                   {who(m)} · {m.site_name}
@@ -129,8 +129,8 @@ export default async function OrgAdminPage({ params }: { params: Promise<{ slug:
         )}
         {approvedPlates.length > 0 && (
           <>
-            <h3 className="mt-6 mb-2 text-[15px] font-semibold">Freigegebene Kennzeichen</h3>
-            <ul className="space-y-2 text-[15px]">
+            <h3 className="mt-6 mb-2 text-callout font-semibold">Freigegebene Kennzeichen</h3>
+            <ul className="space-y-2 text-callout">
               {approvedPlates.map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center gap-2">
                   <span className="plate">{p.plate_number}</span> {who(p)}
@@ -146,7 +146,7 @@ export default async function OrgAdminPage({ params }: { params: Promise<{ slug:
         <ul className="mb-6 space-y-4">
           {sites.map((site) => (
             <li key={site.id} className="space-y-2">
-              <p className="text-[17px] font-semibold">
+              <p className="text-body font-semibold">
                 {site.name}
                 {site.disabled && <span className={`ml-2 ${muted}`}>(deaktiviert)</span>}
               </p>
@@ -173,7 +173,7 @@ export default async function OrgAdminPage({ params }: { params: Promise<{ slug:
           ))}
         </ul>
         <ActionForm action={createSiteAction.bind(null, slug)} submitLabel="Standort anlegen">
-          <label className="flex flex-col gap-1.5 text-[15px] text-secondary">
+          <label className="flex flex-col gap-1.5 text-callout text-secondary">
             Neuer Standort
             <input
               name="name"
@@ -206,7 +206,7 @@ export default async function OrgAdminPage({ params }: { params: Promise<{ slug:
           </ul>
         )}
         <ActionForm action={addAllowlistAction.bind(null, slug)} submitLabel="Hinzufügen">
-          <label className="flex flex-col gap-1.5 text-[15px] text-secondary">
+          <label className="flex flex-col gap-1.5 text-callout text-secondary">
             Kennzeichen
             <input
               name="plateNumber"
@@ -221,7 +221,7 @@ export default async function OrgAdminPage({ params }: { params: Promise<{ slug:
       <section className={card}>
         <h2 className={heading}>Einstellungen</h2>
         <ActionForm action={saveOrgSettingsAction.bind(null, slug)} submitLabel="Speichern">
-          <label className="flex cursor-pointer items-start justify-between gap-3 text-[17px]">
+          <label className="flex cursor-pointer items-start justify-between gap-3 text-body">
             <span>
               Absendername zeigen
               <span className={`block ${muted}`}>
@@ -235,7 +235,7 @@ export default async function OrgAdminPage({ params }: { params: Promise<{ slug:
               className="switch"
             />
           </label>
-          <label className="flex cursor-pointer items-start justify-between gap-3 text-[17px]">
+          <label className="flex cursor-pointer items-start justify-between gap-3 text-body">
             <span>
               Freitext für Mitglieder erlauben
               <span className={`block ${muted}`}>
@@ -257,7 +257,7 @@ export default async function OrgAdminPage({ params }: { params: Promise<{ slug:
         {stats.length === 0 ? (
           <p className={muted}>Noch keine Nachrichten über die Standort-Codes.</p>
         ) : (
-          <table className="w-full text-left text-[15px] tabular-nums">
+          <table className="w-full text-left text-callout tabular-nums">
             <thead>
               <tr className={muted}>
                 <th className="py-1 font-medium">Woche ab</th>
