@@ -96,6 +96,14 @@ Voraussetzung für jeden öffentlichen Start.
 
 ## P2 — Verbesserungen
 
+- [ ] **Major-Updates offen** (Stand 2026-12-17): TypeScript 5 → 7 und
+  `@testing-library/jest-dom` 6 → 8, jeweils eigener Commit mit `typecheck`/`test`. `@types/node`
+  bleibt bei der Runtime-Major (22). pnpm 11 hält Versionen jünger als einen Tag zurück
+  (`minimumReleaseAge`); keine Ausnahmen in `pnpm-workspace.yaml` eintragen, sondern abwarten.
+  Bleibende moderate Advisories (minimatch, glob, semver) hängen transitiv an jest bzw. styled-jsx.
+- [ ] **`next dev` schreibt `AGENTS.md` um** (Block `nextjs-agent-rules`/`-upgrade`). Entweder den
+  Block committen oder in `next.config.ts` `agentRules: false` und `experimental.agentUpgrade: false`
+  setzen; bis dahin die Änderung vor Commits zurücksetzen.
 - [ ] **Fehler-Aggregation** (Sentry oder self-hosted GlitchTip) an `src/lib/logger.ts` andocken
   (Audit W10, offen). Neuer Empfänger → Datenschutzerklärung und ggf. AV-Vertrag.
 - [ ] **CSP mit Nonce** statt `'unsafe-inline'` für Skripte (`next.config.ts`). Braucht eine
