@@ -7,15 +7,16 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/auth/passwordPolicy";
 import { auth } from "@/lib/auth/server";
 import { requireUser } from "@/lib/auth/session";
 import { exportUserData, saveNotificationSettings } from "@/lib/db/queries";
+import { formText } from "@/lib/formData";
 import { logger } from "@/lib/logger";
 
 export async function changePassword(
   _prev: { error: string | null; success: boolean },
   formData: FormData,
 ) {
-  const currentPassword = formData.get("currentPassword") as string;
-  const password = formData.get("password") as string;
-  const confirm = formData.get("confirm") as string;
+  const currentPassword = formText(formData, "currentPassword");
+  const password = formText(formData, "password");
+  const confirm = formText(formData, "confirm");
 
   if (!currentPassword) {
     return { error: "Bitte geben Sie Ihr aktuelles Passwort ein.", success: false };
@@ -51,7 +52,7 @@ export async function changeEmail(
   _prev: { error: string | null; success: boolean },
   formData: FormData,
 ) {
-  const email = (formData.get("email") as string)?.trim().toLowerCase();
+  const email = formText(formData, "email").trim().toLowerCase();
   if (!email) return { error: "E-Mail-Adresse erforderlich.", success: false };
 
   await requireUser();
@@ -82,7 +83,7 @@ export async function deleteAccount(
   _prev: { error: string | null },
   formData: FormData,
 ): Promise<{ error: string | null }> {
-  const password = formData.get("password") as string;
+  const password = formText(formData, "password");
   if (!password) return { error: "Bitte Passwort zur Bestätigung eingeben." };
 
   await requireUser();

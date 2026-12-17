@@ -15,9 +15,15 @@ import {
   setProofPath,
   TooManyOpenClaimsError,
 } from "@/lib/db/queries";
+import { formText } from "@/lib/formData";
 import { logger } from "@/lib/logger";
 import { REPORT_REASONS } from "@/lib/messages/reportReasons";
-import { deleteProof, saveProof, UnsupportedProofTypeError } from "@/lib/storage/proofs";
+import {
+  deleteProof,
+  saveProof,
+  UnsupportedProofTypeError,
+  UUID_PATTERN,
+} from "@/lib/storage/proofs";
 import { parsePlate, plateErrorMessage } from "@/lib/utils/plateUtils";
 import { generateVerificationCode } from "@/lib/utils/verificationCode";
 
@@ -28,9 +34,9 @@ export async function claimPlate(
   _prevState: { success: boolean; error?: string } | null,
   formData: FormData,
 ): Promise<{ success: boolean; error?: string }> {
-  const plateNumber = formData.get("plateNumber") as string;
+  const plateNumber = formText(formData, "plateNumber");
 
-  if (!plateNumber?.trim()) {
+  if (!plateNumber.trim()) {
     return { success: false, error: "Bitte geben Sie ein Kennzeichen ein." };
   }
 
@@ -173,7 +179,7 @@ export async function uploadProof(
 
   // Erst die Eigentümerschaft prüfen, dann schreiben — für ein fremdes oder
   // erfundenes `plateId` landet keine Datei im Volume.
-  if (!(await plateBelongsToUser(user.id, plateId))) {
+  if (!UUID_PATTERN.test(plateId) || !(await plateBelongsToUser(user.id, plateId))) {
     return { success: false, error: "Kennzeichen nicht gefunden." };
   }
 

@@ -1,13 +1,14 @@
 "use server";
 
 import { auth } from "@/lib/auth/server";
+import { formText } from "@/lib/formData";
 import { logger } from "@/lib/logger";
 
 export async function requestPasswordReset(
   _prev: { error: string | null; success: boolean },
   formData: FormData,
 ) {
-  const email = (formData.get("email") as string)?.trim().toLowerCase();
+  const email = formText(formData, "email").trim().toLowerCase();
   if (!email) return { error: "E-Mail-Adresse erforderlich.", success: false };
 
   try {

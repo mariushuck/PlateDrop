@@ -2,8 +2,8 @@ import "server-only";
 import { mkdir, readFile, rm, unlink, writeFile } from "node:fs/promises";
 import { isAbsolute, join, resolve, sep } from "node:path";
 
-/** Nutzer-ID = better-auth-UUID. Alles andere darf nie zu einem Pfad werden. */
-const USER_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** Nutzer- und Kennzeichen-IDs sind UUIDs. Alles andere darf nie zu einem Pfad werden. */
+export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
  * Beweisfotos liegen im Dateisystem statt in einem Objektspeicher — ein
@@ -206,7 +206,7 @@ export async function deleteProof(objectPath: string): Promise<void> {
  * @throws {InvalidProofPathError} wenn `userId` keine better-auth-UUID ist.
  */
 export async function deleteAllProofsForUser(userId: string): Promise<void> {
-  if (!USER_ID_PATTERN.test(userId)) {
+  if (!UUID_PATTERN.test(userId)) {
     throw new InvalidProofPathError();
   }
   await rm(join(proofsRoot(), userId), { recursive: true, force: true });

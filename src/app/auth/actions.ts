@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { safeNextPath } from "@/lib/auth/nextPath";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/passwordPolicy";
 import { auth } from "@/lib/auth/server";
+import { formText } from "@/lib/formData";
 import { logger } from "@/lib/logger";
 
 const UNEXPECTED_ERROR = "Ein unerwarteter Fehler ist aufgetreten.";
@@ -14,8 +15,8 @@ export async function signUp(
   _prevState: { success: boolean; error?: string } | null,
   formData: FormData,
 ): Promise<{ success: boolean; error?: string }> {
-  const email = (formData.get("email") as string)?.trim().toLowerCase();
-  const password = formData.get("password") as string;
+  const email = formText(formData, "email").trim().toLowerCase();
+  const password = formText(formData, "password");
 
   if (!email || !password) {
     return { success: false, error: "E-Mail und Passwort erforderlich." };
@@ -54,8 +55,8 @@ export async function signIn(
   _prevState: { success: boolean; error?: string } | null,
   formData: FormData,
 ): Promise<{ success: boolean; error?: string }> {
-  const email = (formData.get("email") as string)?.trim().toLowerCase();
-  const password = formData.get("password") as string;
+  const email = formText(formData, "email").trim().toLowerCase();
+  const password = formText(formData, "password");
 
   if (!email || !password) {
     return { success: false, error: "E-Mail und Passwort erforderlich." };
