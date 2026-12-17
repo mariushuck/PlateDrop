@@ -475,7 +475,9 @@ Die Dateien liegen im Volume `proofs` unter `<nutzer-id>/<kennzeichen-id>-<zeits
   erlaubt, weil es Skripte enthalten kann.
 - **Erst die Eigentümerschaft, dann die Datei.** `uploadProof` prüft mit `plateBelongsToUser`, ob
   das Kennzeichen dem Aufrufer gehört, bevor irgendetwas ins Volume geschrieben wird. Nach dem
-  erfolgreichen Eintrag wird das ersetzte Foto entfernt.
+  erfolgreichen Eintrag wird das ersetzte Foto entfernt; scheitert der Eintrag, das neue.
+  `prune-proofs.mjs` lässt Dateien jünger als eine Stunde liegen, damit es keinen Upload zwischen
+  Schreiben und Commit für verwaist hält.
 - **Autorisiert wird bei jedem Abruf.** Das ersetzt die früheren Signed URLs von Supabase: Statt
   einen Link zehn Minuten lang gültig zu halten, prüft der Route Handler jedes Mal neu. Wird ein
   Kennzeichen abgelehnt oder gelöscht, endet der Zugriff sofort.
@@ -733,7 +735,8 @@ sequenceDiagram
 
 Unter jeder Nachricht im Dashboard stehen „Ausblenden“ und „Melden“. Ausblenden setzt `hidden_at`
 (`hideMessage`); die Nachricht verschwindet aus `listMessagesForUser`, bleibt aber bis zur Löschfrist
-gespeichert. Melden (`reportMessage`) blendet aus und legt in derselben Transaktion eine Zeile in
+gespeichert. Das Dashboard zeigt höchstens die neuesten 200 Nachrichten (`MESSAGE_LIST_LIMIT`), der
+Datenexport alle. Melden (`reportMessage`) blendet aus und legt in derselben Transaktion eine Zeile in
 `message_reports` an. Der Admin sieht offene Meldungen samt Text unter `/admin` und entscheidet:
 „Nachricht löschen“ (`deleteReportedMessage`, protokolliert ohne Inhalt per `logger.info`) oder
 „Behalten“ (`resolveReport`). Beide Wege prüfen die Admin-Rolle in der Server Action, im SQL

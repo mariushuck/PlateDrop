@@ -33,12 +33,15 @@ export default function MessageForm({
   const { setValue: setPlate } = plate;
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [messageText, setMessageText] = useState("");
+  // Zählt erfolgreiche Sendungen; jeder neue Wert spielt die Drop-Animation einmal ab.
+  const [drops, setDrops] = useState(0);
   const [, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (state?.success) {
-      toast.success("Nachricht erfolgreich gedroppt! 🚗💨");
+      toast.success("Nachricht gesendet.");
+      setDrops((n) => n + 1);
       startTransition(() => {
         setPlate("");
         setSelected(new Set());
@@ -66,23 +69,30 @@ export default function MessageForm({
         <label htmlFor="plateNumber" className="section-header">
           Kennzeichen
         </label>
-        <div className="plate-field">
-          <input
-            id="plateNumber"
-            name="plateNumber"
-            type="text"
-            placeholder={EXAMPLE_PLATE}
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-            value={plate.value}
-            onChange={plate.onChange}
-            disabled={isPending}
-          />
-          {plate.valid && (
-            // The plate stays white in dark mode, so the check keeps the light-mode green.
-            <Check className="mr-3 shrink-0 self-center text-[#248a3d]" size={26} strokeWidth={3} />
-          )}
+        <div className="relative">
+          {drops > 0 && <span key={drops} className="drop-note" aria-hidden="true" />}
+          <div className="plate-field">
+            <input
+              id="plateNumber"
+              name="plateNumber"
+              type="text"
+              placeholder={EXAMPLE_PLATE}
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              value={plate.value}
+              onChange={plate.onChange}
+              disabled={isPending}
+            />
+            {plate.valid && (
+              // The plate stays white in dark mode, so the check keeps the light-mode green.
+              <Check
+                className="mr-3 shrink-0 self-center text-[#007a4c]"
+                size={26}
+                strokeWidth={3}
+              />
+            )}
+          </div>
         </div>
         {plate.error ? (
           <p className="section-footer text-danger">{plate.error}</p>
@@ -108,8 +118,8 @@ export default function MessageForm({
               // Geschlossene Gruppen schicken ihre Häkchen trotzdem mit.
               <details key={category.name} open={index === 0} className="inset-group group/cat">
                 <summary className="list-row cursor-pointer list-none active:opacity-60 [&::-webkit-details-marker]:hidden">
-                  <span className="flex-1 text-[17px] font-semibold">{category.name}</span>
-                  {count > 0 && <span className="text-[15px] text-tint">{count} ausgewählt</span>}
+                  <span className="flex-1 text-body font-semibold">{category.name}</span>
+                  {count > 0 && <span className="text-callout text-tint">{count} ausgewählt</span>}
                   <ChevronRight
                     className="shrink-0 text-secondary transition-transform group-open/cat:rotate-90"
                     size={20}
@@ -132,14 +142,10 @@ export default function MessageForm({
                         disabled={isPending}
                         className="sr-only"
                       />
-                      <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] text-white ${
-                          type.urgent ? "bg-warning" : "bg-tint"
-                        }`}
-                      >
+                      <span className={type.urgent ? "sign sign-urgent" : "sign"}>
                         <MessageTypeIcon icon={type.icon} className="h-[18px] w-[18px]" />
                       </span>
-                      <span className="flex-1 text-[17px]">{type.label}</span>
+                      <span className="flex-1 text-body">{type.label}</span>
                       {checked ? (
                         <CircleCheck
                           className="shrink-0 fill-tint text-surface"
@@ -177,7 +183,7 @@ export default function MessageForm({
         </div>
       )}
 
-      <p className="flex gap-3 rounded-xl bg-surface p-4 text-[15px] leading-snug">
+      <p className="flex gap-3 inset-group p-4 text-callout leading-snug">
         <TriangleAlert className="mt-0.5 shrink-0 text-warning" size={20} aria-hidden="true" />
         <span>
           Tier oder Kind im heißen oder kalten Auto, Unfall oder Gefahr? Bitte sofort{" "}
@@ -193,13 +199,13 @@ export default function MessageForm({
       </p>
 
       {state?.error && (
-        <p role="alert" className="rounded-xl bg-surface p-4 text-[15px] text-danger">
+        <p role="alert" className="inset-group p-4 text-callout text-danger">
           {state.error}
         </p>
       )}
 
       {selected.size > 0 && (
-        <p className="-mb-4 px-4 text-[13px] text-secondary" aria-live="polite">
+        <p className="-mb-4 px-4 text-footnote text-secondary" aria-live="polite">
           {selected.size === 1 ? "1 Grund" : `${selected.size} Gründe`} ausgewählt
         </p>
       )}

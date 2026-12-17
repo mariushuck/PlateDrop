@@ -24,11 +24,11 @@ export default async function OrgAdminLayout({
       <NavBar width="max-w-3xl">
         <div className="flex min-w-0 items-center gap-2">
           <Building2 size={18} className="shrink-0 text-secondary" aria-hidden="true" />
-          <span className="truncate text-[17px] font-semibold">{org.name}</span>
+          <span className="truncate text-body font-semibold">{org.name}</span>
         </div>
         <Link
           href="/dashboard"
-          className="flex shrink-0 items-center gap-0.5 text-[17px] text-tint active:opacity-60"
+          className="flex shrink-0 items-center gap-0.5 text-body text-tint active:opacity-60"
         >
           <ChevronLeft size={22} aria-hidden="true" />
           Dashboard

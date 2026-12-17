@@ -55,4 +55,11 @@ describe("getClientIp – Trusted-Proxy-Hops", () => {
 
     await expect(getClientIp()).resolves.toBeNull();
   });
+
+  it("vertraut X-Real-IP nicht – ohne Proxy kann der Client ihn frei setzen", async () => {
+    const { getClientIp } = await load();
+    headerValues.set("x-real-ip", "203.0.113.7");
+
+    await expect(getClientIp()).resolves.toBeNull();
+  });
 });

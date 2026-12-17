@@ -9,20 +9,12 @@
  *
  *   docker compose run --rm migrate node scripts/prune-claims.mjs
  */
-import pg from "pg";
+import { runScript, withAdminClient } from "./lib/db.mjs";
 
 const MAX_AGE_DAYS = 7;
 
 async function main() {
-  const connectionString = process.env.DATABASE_ADMIN_URL;
-  if (!connectionString) {
-    throw new Error("DATABASE_ADMIN_URL ist nicht gesetzt.");
-  }
-
-  const client = new pg.Client({ connectionString });
-  await client.connect();
-
-  try {
+  await withAdminClient(async (client) => {
     const { rowCount } = await client.query(
       `UPDATE verified_plates SET verification_status = 'expired'
         WHERE verification_status = 'pending'
@@ -35,12 +27,7 @@ async function main() {
         ? "keine verfallenen Claims"
         : `${rowCount} Claim(s) ohne Foto auf expired gesetzt`,
     );
-  } finally {
-    await client.end();
-  }
+  });
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+runScript(main);

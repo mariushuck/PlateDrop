@@ -47,7 +47,7 @@ export default function ProofUploadForm({ plateId }: { plateId: string }) {
 
   if (success) {
     return (
-      <p className="flex items-center gap-2 text-[15px] font-medium text-success" role="status">
+      <p className="flex items-center gap-2 text-callout font-medium text-success" role="status">
         <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
         Bild erfolgreich hochgeladen!
       </p>
@@ -69,7 +69,7 @@ export default function ProofUploadForm({ plateId }: { plateId: string }) {
       </label>
 
       {error && (
-        <p className="text-[15px] text-danger" role="alert">
+        <p className="text-callout text-danger" role="alert">
           {error}
         </p>
       )}

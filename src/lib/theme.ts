@@ -8,7 +8,7 @@ export type ThemeChoice = "system" | "light" | "dark";
 const KEY = "theme";
 
 /** Statusleisten-Farben (= Hintergrund `canvas`), auch im Viewport-Export des Root-Layouts. */
-export const THEME_COLORS = { light: "#f2f2f7", dark: "#000000" } as const;
+export const THEME_COLORS = { light: "#ecedea", dark: "#14171c" } as const;
 
 /** Läuft im <head> vor dem ersten Zeichnen, damit nichts aufflackert. */
 export const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem("${KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;

@@ -13,7 +13,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import pg from "pg";
+import { runScript, withAdminClient } from "./lib/db.mjs";
 
 const APP_ROLE = "platedrop_app";
 const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "db", "migrations");
@@ -69,20 +69,12 @@ async function applyMigration(client, name, sql) {
 }
 
 async function main() {
-  const connectionString = process.env.DATABASE_ADMIN_URL;
-  if (!connectionString) {
-    throw new Error("DATABASE_ADMIN_URL ist nicht gesetzt.");
-  }
-
   const appPassword = process.env.APP_DB_PASSWORD;
   if (!appPassword) {
     throw new Error("APP_DB_PASSWORD ist nicht gesetzt.");
   }
 
-  const client = new pg.Client({ connectionString });
-  await client.connect();
-
-  try {
+  await withAdminClient(async (client) => {
     await ensureAppRole(client, appPassword);
     await ensureMigrationsTable(client);
 
@@ -99,12 +91,7 @@ async function main() {
     }
 
     console.log(count === 0 ? "keine offenen Migrationen" : `${count} Migration(en) angewandt`);
-  } finally {
-    await client.end();
-  }
+  });
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+runScript(main);

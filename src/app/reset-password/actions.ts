@@ -3,6 +3,7 @@
 import { APIError } from "better-auth/api";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/passwordPolicy";
 import { auth } from "@/lib/auth/server";
+import { formText } from "@/lib/formData";
 import { logger } from "@/lib/logger";
 
 /**
@@ -16,9 +17,9 @@ export async function resetPassword(
   _prev: { error: string | null; success: boolean },
   formData: FormData,
 ) {
-  const token = formData.get("token") as string;
-  const password = formData.get("password") as string;
-  const confirm = formData.get("confirm") as string;
+  const token = formText(formData, "token");
+  const password = formText(formData, "password");
+  const confirm = formText(formData, "confirm");
 
   if (!token) {
     return { error: "Der Link ist ungültig oder abgelaufen.", success: false };

@@ -26,14 +26,14 @@ export default function LoginPage({
   return (
     <div className="flex flex-1 flex-col">
       <NavBar>
-        <Link href="/" className="text-[17px] font-semibold active:opacity-60">
+        <Link href="/" className="wordmark active:opacity-60">
           PlateDrop
         </Link>
       </NavBar>
 
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col px-4 pt-6 pb-8">
         <h1 className="large-title">{mode === "signup" ? "Registrieren" : "Anmelden"}</h1>
-        <p className="mt-1 mb-6 text-[17px] text-secondary">
+        <p className="mt-1 mb-6 text-body text-secondary">
           {mode === "signup"
             ? "Nach der Registrierung kannst du dein Kennzeichen verifizieren."
             : "Kennzeichen verwalten und Nachrichten lesen."}
@@ -52,7 +52,7 @@ export default function LoginPage({
             bevor eine Anmeldung möglich ist. Ohne diesen Hinweis stünde der
             Nutzer vor einem Login, das noch nicht funktionieren kann. */}
         {mode === "signup" && signUpState?.success ? (
-          <div className="inset-group p-4 text-[15px]" role="status">
+          <div className="inset-group p-4 text-callout" role="status">
             <p className="font-semibold text-success">
               Fast geschafft: Wir haben dir eine Bestätigungs-E-Mail geschickt.
             </p>
@@ -99,7 +99,7 @@ export default function LoginPage({
             </div>
 
             {currentState?.error && (
-              <p role="alert" className="px-1 text-[15px] text-danger">
+              <p role="alert" className="px-1 text-callout text-danger">
                 {currentState.error}
               </p>
             )}
@@ -117,7 +117,7 @@ export default function LoginPage({
         )}
 
         {mode === "signin" && (
-          <Link href="/forgot-password" className="btn-plain mt-5 self-center text-[15px]">
+          <Link href="/forgot-password" className="btn-plain mt-5 self-center text-callout">
             Passwort vergessen?
           </Link>
         )}

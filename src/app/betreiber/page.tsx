@@ -42,7 +42,7 @@ export default function BetreiberPage() {
   return (
     <div className="flex flex-1 flex-col">
       <NavBar>
-        <Link href="/" className="text-[17px] font-semibold active:opacity-60">
+        <Link href="/" className="wordmark active:opacity-60">
           PlateDrop
         </Link>
       </NavBar>
@@ -50,7 +50,7 @@ export default function BetreiberPage() {
       <main className="mx-auto w-full max-w-xl space-y-9 px-4 pt-6 pb-8">
         <header>
           <h1 className="large-title">Den Halter in Minuten erreichen – ohne Rundmail.</h1>
-          <p className="mt-3 text-[17px] leading-relaxed text-secondary">
+          <p className="mt-3 text-body leading-relaxed text-secondary">
             Firmenparkplatz, Tiefgarage einer Wohnanlage, Hotel, Klinik oder Vereinsgelände: Wenn
             ein Fahrzeug eine Ausfahrt blockiert oder das Licht brennt, erreicht PlateDrop den
             Halter direkt. Niemand muss Telefonnummern herausgeben.
@@ -62,12 +62,12 @@ export default function BetreiberPage() {
           <ol className="inset-group">
             {steps.map((step, index) => (
               <li key={step.title} className="list-row items-start">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tint text-[15px] font-semibold text-white">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tint text-callout font-semibold text-white">
                   {index + 1}
                 </span>
                 <div>
-                  <p className="text-[17px] font-semibold">{step.title}</p>
-                  <p className="mt-0.5 text-[15px] text-secondary">{step.text}</p>
+                  <p className="text-body font-semibold">{step.title}</p>
+                  <p className="mt-0.5 text-callout text-secondary">{step.text}</p>
                 </div>
               </li>
             ))}
@@ -76,7 +76,7 @@ export default function BetreiberPage() {
 
         <section>
           <h2 className="section-header">Datenschutz eingebaut</h2>
-          <ul className="inset-group text-[15px]">
+          <ul className="inset-group text-callout">
             {[
               "Keine Ortsdaten, keine Auswertung pro Person – nur Vorfälle je Woche und Standort.",
               "Verwaltungen lesen keine Nachrichten ihrer Mitglieder.",
@@ -98,7 +98,7 @@ export default function BetreiberPage() {
         <section>
           <h2 className="section-header">Pilot anfragen</h2>
           <div className="inset-group space-y-3 p-4">
-            <p className="text-[15px]">
+            <p className="text-callout">
               Drei Monate kostenlos für ein Gelände, mit vorher vereinbartem Preis für danach.
             </p>
             {hasContact ? (
@@ -109,7 +109,7 @@ export default function BetreiberPage() {
                 {CONTACT_EMAIL}
               </a>
             ) : (
-              <p className="text-[15px] font-semibold">Kontakt: {CONTACT_EMAIL}</p>
+              <p className="text-callout font-semibold">Kontakt: {CONTACT_EMAIL}</p>
             )}
           </div>
         </section>

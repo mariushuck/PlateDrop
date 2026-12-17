@@ -23,11 +23,11 @@ export default function DisplayNameForm({ current }: { current: string }) {
           className="field"
         />
         {state.error && (
-          <p className="text-[15px] text-danger" role="alert">
+          <p className="text-callout text-danger" role="alert">
             {state.error}
           </p>
         )}
-        {state.success && <p className="text-[15px] text-success">Gespeichert.</p>}
+        {state.success && <p className="text-callout text-success">Gespeichert.</p>}
         <button type="submit" disabled={pending} className="btn btn-primary w-full">
           Speichern
         </button>

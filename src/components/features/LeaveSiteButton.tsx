@@ -20,7 +20,7 @@ export default function LeaveSiteButton({ siteId, pending }: { siteId: string; p
   }
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-3 text-[15px]">
+    <span className="inline-flex flex-wrap items-center gap-3 text-callout">
       {confirming ? (
         <>
           <button

@@ -50,7 +50,7 @@ export default function ActionButton({
         {confirming ? confirmLabel : label}
       </button>
       {error && (
-        <span className="text-[13px] text-danger" role="alert">
+        <span className="text-footnote text-danger" role="alert">
           {error}
         </span>
       )}

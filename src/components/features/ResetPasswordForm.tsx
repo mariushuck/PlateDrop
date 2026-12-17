@@ -19,7 +19,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
 
   if (state.success) {
     return (
-      <p className="inset-group p-4 text-[15px] text-success" role="status">
+      <p className="inset-group p-4 text-callout text-success" role="status">
         Passwort aktualisiert. Du wirst zum Login weitergeleitet…
       </p>
     );
@@ -63,7 +63,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
       </div>
 
       {state.error && (
-        <p role="alert" className="px-1 text-[15px] text-danger">
+        <p role="alert" className="px-1 text-callout text-danger">
           {state.error}
         </p>
       )}

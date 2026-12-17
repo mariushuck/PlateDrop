@@ -1,12 +1,5 @@
 import districts from "@/lib/utils/districts.json";
-import {
-  districtName,
-  EXAMPLE_PLATE,
-  isCanonicalPlate,
-  normalizePlate,
-  parsePlate,
-  validateGermanPlate,
-} from "@/lib/utils/plateUtils";
+import { districtName, EXAMPLE_PLATE, isCanonicalPlate, parsePlate } from "@/lib/utils/plateUtils";
 
 describe("parsePlate", () => {
   it("bringt getrennte Eingaben in die kanonische Form ORT-BUCHSTABEN-ZAHL", () => {
@@ -14,6 +7,7 @@ describe("parsePlate", () => {
     expect(parsePlate("ka ab 1234")).toEqual({ ok: true, plate: "KA-AB-1234" });
     expect(parsePlate("  ka   -  ab  - 123  ")).toEqual({ ok: true, plate: "KA-AB-123" });
     expect(parsePlate("ka--ab   123")).toEqual({ ok: true, plate: "KA-AB-123" });
+    expect(parsePlate("B MW 123")).toEqual({ ok: true, plate: "B-MW-123" });
   });
 
   it("braucht keine Trennung zwischen Buchstaben und Zahl", () => {
@@ -25,8 +19,8 @@ describe("parsePlate", () => {
   // "KAB1234" sowohl K-AB-1234 (Köln) als auch KA-B-1234 (Karlsruhe). Wer eines
   // davon verifiziert, dürfte nicht die Nachrichten an das andere lesen.
   it("hält K-AB-1234 und KA-B-1234 auseinander", () => {
-    expect(normalizePlate("K-AB 1234")).toBe("K-AB-1234");
-    expect(normalizePlate("KA-B 1234")).toBe("KA-B-1234");
+    expect(parsePlate("K-AB 1234")).toEqual({ ok: true, plate: "K-AB-1234" });
+    expect(parsePlate("KA-B 1234")).toEqual({ ok: true, plate: "KA-B-1234" });
   });
 
   it("bietet bei echter Mehrdeutigkeit beide Ortskürzel zur Wahl an", () => {
@@ -94,31 +88,6 @@ describe("parsePlate", () => {
     ]) {
       expect(parsePlate(input)).toEqual({ ok: false, reason: "invalid" });
     }
-  });
-});
-
-describe("normalizePlate", () => {
-  it("liefert die kanonische Form", () => {
-    expect(normalizePlate("ka-ab-1234")).toBe("KA-AB-1234");
-    expect(normalizePlate("B MW 123")).toBe("B-MW-123");
-  });
-
-  it("liefert einen Leerstring für ungültige und mehrdeutige Eingaben", () => {
-    expect(normalizePlate("")).toBe("");
-    expect(normalizePlate("not-a-plate")).toBe("");
-    expect(normalizePlate("KAB1234")).toBe("");
-  });
-});
-
-describe("validateGermanPlate", () => {
-  it("akzeptiert eindeutige Kennzeichen", () => {
-    expect(validateGermanPlate("KA-AB-1234")).toBe(true);
-    expect(validateGermanPlate("b mw 123")).toBe(true);
-  });
-
-  it("lehnt mehrdeutige und ungültige Eingaben ab", () => {
-    expect(validateGermanPlate("KAB1234")).toBe(false);
-    expect(validateGermanPlate("DROP TABLE messages;")).toBe(false);
   });
 });
 
