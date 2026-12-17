@@ -77,7 +77,6 @@ The RLS invariants are covered by `__tests__/integration/rls.test.ts`. Changing 
 
 - `src/lib/auth/server.ts` — better-auth instance (email/password, required email verification, password reset, email change, account deletion). A password reset revokes every session (`revokeSessionsOnPasswordReset`). `disabledPaths` blocks `/delete-user` over HTTP — better-auth would delete there without a password on a fresh session; deletion only goes through the `deleteAccount` Server Action, which passes the password to `auth.api.deleteUser`. Cookies are hardened explicitly: `useSecureCookies` when `BETTER_AUTH_URL` is https, `sameSite: "lax"` (not strict — mail links are cross-site top-level navigations), `trustedOrigins` pinned to the base URL.
 - `src/lib/auth/session.ts` — `getSessionUser()`, `requireUser()`, `requireAdmin()`
-- `src/lib/auth/client.ts` — client for Client Components
 - `src/lib/auth/passwordPolicy.ts` — `MIN_PASSWORD_LENGTH` (12), the single source for better-auth, Server Actions and form hints
 - `src/app/api/auth/[...all]/route.ts` — better-auth endpoints; the links in verification and reset mails point here
 

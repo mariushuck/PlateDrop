@@ -22,12 +22,9 @@ const ALLOWED_TYPES: Record<string, string> = {
   "image/heic": "heic",
 };
 
-const EXTENSION_TO_TYPE: Record<string, string> = {
-  jpg: "image/jpeg",
-  png: "image/png",
-  webp: "image/webp",
-  heic: "image/heic",
-};
+const EXTENSION_TO_TYPE: Record<string, string> = Object.fromEntries(
+  Object.entries(ALLOWED_TYPES).map(([type, extension]) => [extension, type]),
+);
 
 /**
  * `<uuid>/<uuid>-<zeitstempel>.<endung>` — genau zwei Segmente, keine

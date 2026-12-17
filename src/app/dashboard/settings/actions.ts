@@ -87,10 +87,8 @@ export async function deleteAccount(
 
   await requireUser();
 
-  let deleted = false;
   try {
     await auth.api.deleteUser({ body: { password }, headers: await headers() });
-    deleted = true;
   } catch (err) {
     if (err instanceof APIError) {
       return { error: "Passwort ist nicht korrekt." };
@@ -99,8 +97,7 @@ export async function deleteAccount(
     return { error: "Das Konto konnte nicht gelöscht werden." };
   }
 
-  if (deleted) redirect("/");
-  return { error: null };
+  redirect("/");
 }
 
 /**

@@ -38,10 +38,6 @@ export function isMessageType(code: unknown): code is string {
   return typeof code === "string" && BY_CODE.has(code);
 }
 
-export function messageType(code: string): MessageTypeEntry | undefined {
-  return BY_CODE.get(code);
-}
-
 /**
  * Auswahl aus dem Formular (`formData.getAll("messageTypes")`): ohne Dubletten,
  * in Auswahlreihenfolge. `null`, sobald ein Wert nicht aus dem Katalog stammt.

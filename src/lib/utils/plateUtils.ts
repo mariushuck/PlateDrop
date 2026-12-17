@@ -98,16 +98,6 @@ export function parsePlate(input: string): ParsedPlate {
   return INVALID;
 }
 
-/** Kanonische Form oder `""`, wenn die Eingabe ungültig oder mehrdeutig ist. */
-export function normalizePlate(plate: string): string {
-  const parsed = parsePlate(plate);
-  return parsed.ok ? parsed.plate : "";
-}
-
-export function validateGermanPlate(plate: string): boolean {
-  return parsePlate(plate).ok;
-}
-
 /** Liegt der Wert bereits in der gespeicherten Form vor? Altdaten tun das nicht. */
 export function isCanonicalPlate(plate: string): boolean {
   return CANONICAL.test(plate);
