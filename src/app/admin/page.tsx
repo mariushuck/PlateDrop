@@ -1,7 +1,12 @@
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import Image from "next/image";
-import ReportActions from "@/components/features/ReportActions";
-import VerificationActions from "@/components/features/VerificationActions";
+import {
+  approvePlate,
+  deleteReportedMessageAction,
+  rejectPlate,
+  resolveReportAction,
+} from "@/app/admin/actions";
+import ActionButton from "@/components/features/ActionButton";
 import { requireAdmin } from "@/lib/auth/session";
 import { listOpenReports, listPendingVerifications } from "@/lib/db/queries";
 import { messageEntries } from "@/lib/messages/catalog";
@@ -49,7 +54,17 @@ export default async function AdminPage() {
                     .map((entry) => entry.text)
                     .join("\n") || report.message_text}
                 </p>
-                <ReportActions reportId={report.id} messageId={report.message_id} />
+                <div className="flex gap-2">
+                  <ActionButton
+                    label="Nachricht löschen"
+                    variant="danger"
+                    action={deleteReportedMessageAction.bind(null, report.message_id)}
+                  />
+                  <ActionButton
+                    label="Behalten"
+                    action={resolveReportAction.bind(null, report.id)}
+                  />
+                </div>
               </div>
             ))}
           </div>
@@ -98,7 +113,18 @@ export default async function AdminPage() {
                   )}
 
                   {isCanonicalPlate(verification.plate_number) ? (
-                    <VerificationActions plateId={verification.id} />
+                    <div className="flex gap-2">
+                      <ActionButton
+                        label="Genehmigen"
+                        variant="primary"
+                        action={approvePlate.bind(null, verification.id)}
+                      />
+                      <ActionButton
+                        label="Ablehnen"
+                        variant="danger"
+                        action={rejectPlate.bind(null, verification.id)}
+                      />
+                    </div>
                   ) : (
                     // Altzeile aus der Zeit vor Migration 0008: mehrdeutig, Freigabe
                     // und Ablehnung scheitern an der Formatprüfung.
