@@ -77,7 +77,6 @@ The RLS invariants are covered by `__tests__/integration/rls.test.ts`. Changing 
 
 - `src/lib/auth/server.ts` — better-auth instance (email/password, required email verification, password reset, email change, account deletion). A password reset revokes every session (`revokeSessionsOnPasswordReset`). `disabledPaths` blocks `/delete-user` over HTTP — better-auth would delete there without a password on a fresh session; deletion only goes through the `deleteAccount` Server Action, which passes the password to `auth.api.deleteUser`. Cookies are hardened explicitly: `useSecureCookies` when `BETTER_AUTH_URL` is https, `sameSite: "lax"` (not strict — mail links are cross-site top-level navigations), `trustedOrigins` pinned to the base URL.
 - `src/lib/auth/session.ts` — `getSessionUser()`, `requireUser()`, `requireAdmin()`
-- `src/lib/auth/client.ts` — client for Client Components
 - `src/lib/auth/passwordPolicy.ts` — `MIN_PASSWORD_LENGTH` (12), the single source for better-auth, Server Actions and form hints
 - `src/app/api/auth/[...all]/route.ts` — better-auth endpoints; the links in verification and reset mails point here
 
@@ -100,10 +99,10 @@ Defined as numbered SQL files in `db/migrations/`, applied by `scripts/migrate.m
 - `0009` read window: `app.message_read_since()` and the rewritten `messages_select_if_verified_owner` policy
 - `0010` drops `accounts.issuer` and its unique index (better-auth 1.7.3+ no longer writes it)
 - `0011` claim competition: partial unique indexes instead of `UNIQUE (plate_number)`, statuses `expired`/`superseded`, `is_verified` coupled to the status, column-scoped `UPDATE` grant
+- `0012` receiver controls: `app.can_read_message()` (the single read condition), `messages.hidden_at`, `message_reports`, admins read/delete only reported messages, `verified_plates.paused_until` via `app.set_plate_pause()`
+- `0013` message types and notifications: `messages.message_type` (catalog `CHECK`), no anonymous free text, column-scoped `INSERT`, `read_at`, `notification_settings`, `notification_outbox` + `AFTER INSERT` trigger, `app.outbox_lag_seconds()`
 - `0014` organizations: `organizations`, `org_sites`, `org_admins`, `site_members`, `org_plate_allowlist`; `org_id` on plates and messages, `site_id`/`sender_id` on messages; scope-aware `app.can_read_message(plate, created_at, org_id, site_id)`; tenant policies; offboarding and allowlist triggers; `app.org_weekly_stats()`; `users.name` no longer holds the e-mail
 - `0015` several reasons per message: `messages.message_types text[]` (was `message_type`, existing rows converted; column grants kept), `messages_types_check` (non-empty subset of the catalog), same on `notification_outbox`, bundling rule "all reasons already notified"
-- `0013` message types and notifications: `messages.message_type` (catalog `CHECK`), no anonymous free text, column-scoped `INSERT`, `read_at`, `notification_settings`, `notification_outbox` + `AFTER INSERT` trigger, `app.outbox_lag_seconds()`
-- `0012` receiver controls: `app.can_read_message()` (the single read condition), `messages.hidden_at`, `message_reports`, admins read/delete only reported messages, `verified_plates.paused_until` via `app.set_plate_pause()`
 
 ### Storage
 
@@ -150,7 +149,7 @@ Exactly three route handlers exist, and all are deliberate exceptions:
 - `docker-compose.prod.yml` — production: standalone build, database not exposed, plus the one-shot `backup` service (profile `backup`, runs `scripts/backup.sh`)
 - `docker-compose.test.yml` — throwaway Postgres and Mailpit for the integration tests
 
-`web`, `migrate` and `notifier` share one image (the `runner` stage); the standalone output already contains `pg`, the Dockerfile adds `nodemailer` and the message catalog for the notifier. The builder stage runs `pnpm build` with placeholder values for the required variables (like CI) because server modules check them on import. The maintenance scripts (`scripts/prune-*.mjs`, `maintenance.mjs`, `set-admin.mjs`) run through `docker compose run --rm migrate node scripts/…`. `web` has a healthcheck against `/api/health`.
+`web`, `migrate` and `notifier` share one image (the `runner` stage); the standalone output already contains `pg`, the Dockerfile adds `nodemailer` and the message catalog for the notifier. The builder stage runs `pnpm build` with placeholder values for the required variables (like CI) because server modules check them on import. The maintenance scripts (`scripts/prune-*.mjs`, `maintenance.mjs`, `set-admin.mjs`) run through `docker compose run --rm migrate node scripts/…` and open their owner connection via `withAdminClient` / `runScript` from `scripts/lib/db.mjs`. `web` has a healthcheck against `/api/health`.
 
 Note: since `postgres:18` the data volume mounts at `/var/lib/postgresql`, not `/var/lib/postgresql/data`.
 
@@ -167,7 +166,7 @@ CI (`.github/workflows/ci.yml`, on push to `main`/`dev` and on PRs) runs `pnpm c
 - **Mobile-first** — design for touch, not desktop. No hover-only states.
 - Fixed bottom nav bar for the authenticated dashboard.
 - Icons from `lucide-react`, toasts via `sonner`.
-- **iOS look, system font, light/dark switch.** Colors come only from the tokens in `src/app/globals.css` (`bg-canvas`, `bg-surface`, `bg-fill`, `text-secondary`, `text-tint`, `text-danger`, …), each defined once as `light-dark(light, dark)`. They follow the device unless `<html data-theme="light|dark">` pins `color-scheme` (set by the switch in `NavBar` / settings via `src/lib/theme.ts`, stored only in `localStorage`, applied before first paint by an inline head script), and reset to light for print — no raw palette classes (`slate-*`, `red-*`) and no `dark:`. Use the shared utilities there instead of ad-hoc classes: `btn` + `btn-primary|secondary|danger|plain` (+ `btn-sm`), `field`/`field-label`, `inset-group`/`list-row`/`section-header`/`section-footer`, `large-title`, `segmented`, `switch`, and `plate`/`plate-field` for license plates. Page headers use `src/components/ui/NavBar.tsx`.
+- **Street-sign identity, light/dark switch.** The look comes from the street: German RAL traffic colors (Verkehrsblau `tint`, Verkehrsrot `danger`, Verkehrsgrün `success`, Verkehrsgelb `signal` — a surface with `on-signal` text, never text itself) on concrete (light) or asphalt (dark), and Barlow / Barlow Semi Condensed (SIL OFL, woff2 in `src/app/fonts/`, loaded by `next/font/local` — never `next/font/google`, the build must not need the network). Colors come only from the tokens in `src/app/globals.css` (`bg-canvas`, `bg-surface`, `bg-fill`, `text-secondary`, `text-tint`, `text-danger`, …), each defined once as `light-dark(light, dark)`. They follow the device unless `<html data-theme="light|dark">` pins `color-scheme` (set by the switch in `NavBar` / settings via `src/lib/theme.ts`, stored only in `localStorage`, applied before first paint by an inline head script; `THEME_COLORS` there mirrors `canvas`), and reset to light for print — no raw palette classes (`slate-*`, `red-*`) and no `dark:`. Font sizes come only from the scale `text-caption|footnote|callout|body|headline|title3|title2|title1`, never `text-[Npx]`. Use the shared utilities there instead of ad-hoc classes: `btn` + `btn-primary|secondary|danger|plain` (+ `btn-sm`), `field`/`field-label`, `inset-group`/`list-row`/`section-header`/`section-footer`, `large-title`, `wordmark`, `sign` (+ `sign-urgent`) for reason icons, `segmented`, `switch`, and `plate`/`plate-field` for license plates. Page headers use `src/components/ui/NavBar.tsx`. The only decorative motion is `drop-note` after sending a message; don't add entrance animations.
 
 ## Public repository
 

@@ -53,14 +53,14 @@ export default function RemovePlateButton({ plateId }: { plateId: string }) {
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="flex items-center gap-1.5 text-[15px] text-danger active:opacity-60"
+          className="flex items-center gap-1.5 text-callout text-danger active:opacity-60"
         >
           <Trash2 className="h-4 w-4" />
           Kennzeichen entfernen
         </button>
       )}
       {error && (
-        <p className="text-[15px] text-danger" role="alert">
+        <p className="text-callout text-danger" role="alert">
           {error}
         </p>
       )}

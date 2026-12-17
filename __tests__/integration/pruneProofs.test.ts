@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readdir, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -12,9 +12,13 @@ const OTHER = "99999999-8888-7777-6666-555555555555";
 
 let proofsDir: string;
 
-async function withProofFile(userId: string, name: string): Promise<string> {
+/** Legt ein Foto an, standardmäßig zwei Stunden alt – außerhalb der Schonfrist. */
+async function withProofFile(userId: string, name: string, ageMs = 2 * 3600_000): Promise<string> {
+  const path = join(proofsDir, userId, name);
   await mkdir(join(proofsDir, userId), { recursive: true });
-  await writeFile(join(proofsDir, userId, name), "bild");
+  await writeFile(path, "bild");
+  const mtime = new Date(Date.now() - ageMs);
+  await utimes(path, mtime, mtime);
   return `${userId}/${name}`;
 }
 
@@ -86,6 +90,16 @@ describe("scripts/prune-proofs.mjs", () => {
     await runPrune(["--delete"]);
 
     expect(await filesOnDisk()).toEqual([`${OWNER}/a.jpg`, `${OTHER}/b.jpg`].sort());
+  });
+
+  it("lässt frische Dateien liegen, deren Eintrag noch nicht committet ist", async () => {
+    // uploadProof schreibt erst die Datei, dann setProofPath; dazwischen wirkt sie verwaist.
+    await seedUser(OWNER, "owner@example.com");
+    await withProofFile(OWNER, "gerade-hochgeladen.jpg", 0);
+
+    await runPrune(["--delete"]);
+
+    expect(await filesOnDisk()).toEqual([`${OWNER}/gerade-hochgeladen.jpg`]);
   });
 
   it("meldet nichts zu tun, wenn alles referenziert ist", async () => {

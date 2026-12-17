@@ -13,18 +13,10 @@
  *
  *   docker compose run --rm migrate node scripts/prune-sessions.mjs
  */
-import pg from "pg";
+import { runScript, withAdminClient } from "./lib/db.mjs";
 
 async function main() {
-  const connectionString = process.env.DATABASE_ADMIN_URL;
-  if (!connectionString) {
-    throw new Error("DATABASE_ADMIN_URL ist nicht gesetzt.");
-  }
-
-  const client = new pg.Client({ connectionString });
-  await client.connect();
-
-  try {
+  await withAdminClient(async (client) => {
     const { rowCount } = await client.query('DELETE FROM sessions WHERE "expiresAt" < now()');
 
     console.log(
@@ -32,12 +24,7 @@ async function main() {
         ? "keine abgelaufenen Sitzungen"
         : `${rowCount} abgelaufene Sitzung(en) entfernt`,
     );
-  } finally {
-    await client.end();
-  }
+  });
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+runScript(main);

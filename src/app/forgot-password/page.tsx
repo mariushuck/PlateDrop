@@ -13,19 +13,19 @@ export default function ForgotPasswordPage() {
   return (
     <div className="flex flex-1 flex-col">
       <NavBar>
-        <Link href="/login" className="btn-plain text-[17px] active:opacity-60">
+        <Link href="/login" className="btn-plain text-body active:opacity-60">
           Zurück zum Login
         </Link>
       </NavBar>
 
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col px-4 pt-6 pb-8">
         <h1 className="large-title">Passwort vergessen?</h1>
-        <p className="mt-1 mb-6 text-[17px] text-secondary">
+        <p className="mt-1 mb-6 text-body text-secondary">
           Wir senden dir einen Link zum Zurücksetzen deines Passworts.
         </p>
 
         {state.success ? (
-          <p className="inset-group p-4 text-[15px]" role="status">
+          <p className="inset-group p-4 text-callout" role="status">
             Falls diese E-Mail-Adresse registriert ist, erhältst du in Kürze eine E-Mail mit einem
             Link.
           </p>
@@ -47,7 +47,7 @@ export default function ForgotPasswordPage() {
               />
             </div>
             {state.error && (
-              <p role="alert" className="px-1 text-[15px] text-danger">
+              <p role="alert" className="px-1 text-callout text-danger">
                 {state.error}
               </p>
             )}

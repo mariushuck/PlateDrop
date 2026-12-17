@@ -9,7 +9,7 @@
  *   docker compose run --rm migrate node scripts/set-admin.mjs halter@example.com
  *   docker compose run --rm migrate node scripts/set-admin.mjs halter@example.com --revoke
  */
-import pg from "pg";
+import { runScript, withAdminClient } from "./lib/db.mjs";
 
 async function main() {
   const args = process.argv.slice(2);
@@ -25,15 +25,7 @@ async function main() {
     );
   }
 
-  const connectionString = process.env.DATABASE_ADMIN_URL;
-  if (!connectionString) {
-    throw new Error("DATABASE_ADMIN_URL ist nicht gesetzt.");
-  }
-
-  const client = new pg.Client({ connectionString });
-  await client.connect();
-
-  try {
+  await withAdminClient(async (client) => {
     const { rowCount } = await client.query(
       "UPDATE users SET is_admin = $1 WHERE lower(email) = $2",
       [!revoke, email],
@@ -44,12 +36,7 @@ async function main() {
     }
 
     console.log(revoke ? `Admin-Rechte entzogen: ${email}` : `Admin-Rechte vergeben: ${email}`);
-  } finally {
-    await client.end();
-  }
+  });
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+runScript(main);

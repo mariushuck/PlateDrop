@@ -1,20 +1,25 @@
 @import "tailwindcss";
 
-/* iOS system colors (accessible variants), light | dark. Use only these tokens in components, never raw
-   palette classes or dark:. The mode follows the device unless <html data-theme> pins it (src/lib/theme.ts). */
+/* Street-sign palette, light | dark. Colors are the German RAL traffic colors: Verkehrsblau (tint),
+   Verkehrsrot (danger), Verkehrsgrün (success), Verkehrsgelb (signal); canvas is concrete by day and
+   asphalt by night. Use only these tokens in components, never raw palette classes or dark:. The mode
+   follows the device unless <html data-theme> pins it (src/lib/theme.ts). */
 :root {
   color-scheme: light dark;
-  --canvas: light-dark(#f2f2f7, #000000);
-  --surface: light-dark(#ffffff, #1c1c1e);
-  --fill: light-dark(#e9e9ee, #2c2c2e);
-  --segment: light-dark(#ffffff, #636366);
-  --label: light-dark(#000000, #ffffff);
-  --secondary: light-dark(rgb(60 60 67 / 0.65), rgb(235 235 245 / 0.65));
-  --separator: light-dark(rgb(60 60 67 / 0.29), rgb(84 84 88 / 0.65));
-  --tint: light-dark(#0040dd, #409cff);
-  --danger: light-dark(#d70015, #ff6961);
-  --success: light-dark(#248a3d, #30db5b);
-  --warning: light-dark(#c93400, #ffb340);
+  --canvas: light-dark(#ecedea, #14171c);
+  --surface: light-dark(#ffffff, #1d2128);
+  --fill: light-dark(#e1e3df, #2a2f37);
+  --segment: light-dark(#ffffff, #4a515c);
+  --label: light-dark(#1b1f24, #f2f3f0);
+  --secondary: light-dark(rgb(27 31 36 / 0.64), rgb(242 243 240 / 0.64));
+  --separator: light-dark(rgb(27 31 36 / 0.14), rgb(242 243 240 / 0.14));
+  --tint: light-dark(#005387, #6fa8e8);
+  --danger: light-dark(#bb1e10, #ff6b5e);
+  --success: light-dark(#007a4c, #3dd68c);
+  --warning: light-dark(#8a5300, #ffc83d);
+  /* Verkehrsgelb is a surface, never text: always with --on-signal on top. */
+  --signal: #f7b500;
+  --on-signal: #1b1f24;
   --eu: #003399;
 }
 :root[data-theme="light"] {
@@ -44,15 +49,38 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-signal: var(--signal);
+  --color-on-signal: var(--on-signal);
   --color-eu: var(--eu);
-  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  /* Barlow follows the lettering of plates and road signs; loaded by next/font in layout.tsx. */
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-barlow-semi-condensed), var(--font-barlow), system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  /* Type scale: the only font sizes in components (text-footnote … text-title1). */
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1rem;
+  --text-footnote: 0.8125rem;
+  --text-footnote--line-height: 1.125rem;
+  --text-callout: 0.9375rem;
+  --text-callout--line-height: 1.375rem;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.5rem;
+  --text-headline: 1.25rem;
+  --text-headline--line-height: 1.625rem;
+  --text-title3: 1.375rem;
+  --text-title3--line-height: 1.75rem;
+  --text-title2: 1.75rem;
+  --text-title2--line-height: 2.125rem;
+  --text-title1: 2.5rem;
+  --text-title1--line-height: 2.75rem;
 }
 
 body {
   background: var(--canvas);
   color: var(--label);
   font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -79,17 +107,53 @@ a {
   }
 }
 
+/* The drop: after sending, a note falls onto the plate. The one decorative motion in the app. */
+@keyframes drop-note {
+  0% {
+    opacity: 0;
+    transform: translateY(-3.5rem) rotate(-8deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) rotate(2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0.25rem) rotate(0deg);
+  }
+}
+@utility drop-note {
+  position: absolute;
+  top: -0.5rem;
+  right: 3.5rem;
+  width: 2.5rem;
+  height: 1.75rem;
+  border-radius: 2px;
+  background: var(--signal);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+  animation: drop-note 900ms cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
 /* Buttons: one base, four roles. */
 @utility btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.625rem 1.125rem;
-  border-radius: 0.75rem;
-  font-size: 1.0625rem;
+  min-height: 3rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.625rem;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
   line-height: 1.25;
   transition:
     transform 120ms ease,
@@ -104,10 +168,10 @@ a {
   }
 }
 @utility btn-sm {
-  min-height: 2.25rem;
-  padding: 0.375rem 0.875rem;
-  border-radius: 0.625rem;
-  font-size: 0.9375rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 1.0625rem;
 }
 @utility btn-primary {
   background: var(--tint);
@@ -115,7 +179,7 @@ a {
 }
 @utility btn-secondary {
   background: var(--fill);
-  color: var(--tint);
+  color: var(--label);
 }
 @utility btn-danger {
   background: var(--fill);
@@ -123,19 +187,23 @@ a {
 }
 @utility btn-plain {
   color: var(--tint);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* Inputs, selects, textareas. */
 @utility field {
   width: 100%;
-  min-height: 2.75rem;
+  min-height: 3rem;
   padding: 0.625rem 0.875rem;
   border-radius: 0.625rem;
   background: var(--fill);
   color: var(--label);
   font-size: 1.0625rem;
   border: 0;
+  &:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 0;
+  }
   &::placeholder {
     color: var(--secondary);
   }
@@ -148,49 +216,92 @@ a {
   display: block;
   margin-bottom: 0.375rem;
   font-size: 0.9375rem;
-  color: var(--secondary);
+  font-weight: 500;
+  color: var(--label);
 }
 
-/* Inset grouped list (iOS Settings). */
+/* Grouped list on a surface panel; groups are the largest radius in the hierarchy. */
 @utility inset-group {
   background: var(--surface);
-  border-radius: 0.75rem;
+  border-radius: 1rem;
+  box-shadow: inset 0 0 0 1px var(--separator);
   overflow: hidden;
 }
 @utility list-row {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 2.75rem;
-  padding: 0.6875rem 1rem;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
   & + & {
-    box-shadow: inset 1rem 0 0 var(--surface), inset 0 0.5px 0 var(--separator);
+    border-top: 1px solid var(--separator);
   }
 }
 @utility section-header {
   display: block;
-  padding: 0 1rem 0.375rem;
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-  color: var(--secondary);
+  padding: 0 0.25rem 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--label);
 }
 @utility section-footer {
   display: block;
-  padding: 0.375rem 1rem 0;
+  padding: 0.5rem 0.25rem 0;
   font-size: 0.8125rem;
   line-height: 1.125rem;
   color: var(--secondary);
 }
 @utility large-title {
-  font-size: 2.125rem;
-  line-height: 2.5625rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 9vw, 3rem);
+  line-height: 1.05;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
-/* Translucent bars. */
+/* Brand: a small EU band in front of the name, like the left edge of a plate. */
+@utility wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  &::before {
+    content: "";
+    width: 0.5rem;
+    height: 1.25rem;
+    border-radius: 2px;
+    background: var(--tint);
+  }
+}
+
+/* Reason icon as a small road sign: blue information sign, or yellow warning sign when urgent. */
+@utility sign {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.3125rem;
+  background: var(--tint);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.35);
+}
+@utility sign-urgent {
+  background: var(--signal);
+  color: var(--on-signal);
+  box-shadow: none;
+}
+
+/* Translucent bars over the canvas. */
 @utility bar {
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  background: color-mix(in srgb, var(--canvas) 82%, transparent);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
@@ -204,8 +315,9 @@ a {
   border-radius: 0.375rem;
   background: #ffffff;
   color: #000000;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   padding-right: 0.5em;
@@ -222,13 +334,19 @@ a {
     letter-spacing: 0;
   }
 }
+/* The hero: an embossed plate with a white margin around the black rim, like the stamped original. */
 @utility plate-field {
+  position: relative;
   display: flex;
   align-items: stretch;
   overflow: hidden;
   border: 3px solid #000000;
-  border-radius: 0.625rem;
+  border-radius: 0.375rem;
   background: #ffffff;
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 0 4px rgb(0 0 0 / 0.2),
+    0 10px 18px -10px rgb(0 0 0 / 0.45);
   &::before {
     content: "D" / "";
     display: flex;
@@ -239,31 +357,33 @@ a {
     padding-bottom: 0.5rem;
     background: var(--eu);
     color: #ffffff;
-    font-size: 1.125rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
     font-weight: 700;
   }
   &:focus-within {
     outline: 3px solid var(--tint);
-    outline-offset: 2px;
+    outline-offset: 5px;
   }
   & input {
     width: 100%;
     min-width: 0;
-    padding: 0.75rem 0.875rem;
+    padding: 0.625rem 0.875rem;
     background: transparent;
     color: #000000;
-    font-size: 1.875rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     outline: none;
   }
   & input::placeholder {
-    color: rgb(60 60 67 / 0.35);
+    color: rgb(27 31 36 / 0.28);
   }
 }
 
-/* iOS switch on a real checkbox. */
+/* Switch on a real checkbox. */
 @utility switch {
   appearance: none;
   position: relative;
@@ -287,7 +407,7 @@ a {
     transition: transform 200ms ease;
   }
   &:checked {
-    background: var(--success);
+    background: var(--tint);
   }
   &:checked::after {
     transform: translateX(1.25rem);
@@ -302,14 +422,14 @@ a {
   display: flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 0.5625rem;
+  border-radius: 0.625rem;
   background: var(--fill);
   & > * {
     flex: 1;
     min-height: 2rem;
     padding: 0.25rem 0.5rem;
-    border-radius: 0.4375rem;
-    font-size: 0.875rem;
+    border-radius: 0.5rem;
+    font-size: 0.9375rem;
     font-weight: 500;
     text-align: center;
     color: var(--label);

@@ -13,6 +13,7 @@ import {
   listMyAdminOrgs,
   listMyMemberships,
   listPlatesForUser,
+  MESSAGE_LIST_LIMIT,
 } from "@/lib/db/queries";
 import type { Message } from "@/lib/db/types";
 import { messageEntries } from "@/lib/messages/catalog";
@@ -74,14 +75,14 @@ export default async function DashboardPage() {
               <div key={plate.id} className="inset-group space-y-4 p-4">
                 <span className="plate text-lg">{plate.plate_number}</span>
                 {plate.org_name && (
-                  <p className="text-[15px] text-secondary">
+                  <p className="text-callout text-secondary">
                     {plate.org_name}: wartet auf Freigabe durch die Verwaltung. Ein Foto ist nicht
                     nötig.
                   </p>
                 )}
 
                 {plate.verification_status === "rejected" && (
-                  <div className="flex items-start gap-3 text-[15px]" role="alert">
+                  <div className="flex items-start gap-3 text-callout" role="alert">
                     <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
                     <div>
                       <p className="font-semibold text-danger">Die Prüfung war nicht erfolgreich</p>
@@ -95,11 +96,11 @@ export default async function DashboardPage() {
 
                 {!plate.org_id && (
                   <div className="rounded-[10px] bg-fill p-4">
-                    <p className="text-[13px] text-secondary">Bestätigungscode</p>
-                    <p className="mt-1 font-mono text-[28px] font-bold tracking-wider">
+                    <p className="text-footnote text-secondary">Bestätigungscode</p>
+                    <p className="mt-1 font-mono text-title2 font-bold tracking-wider">
                       {plate.verification_code}
                     </p>
-                    <p className="mt-3 text-[15px]">
+                    <p className="mt-3 text-callout">
                       Bitte schreibe diesen Code groß auf einen Zettel, lege ihn gut sichtbar hinter
                       die Windschutzscheibe und mache ein Foto, auf dem dein Kennzeichen lesbar ist.
                     </p>
@@ -111,13 +112,13 @@ export default async function DashboardPage() {
                     ohne Trennstriche (vor Migration 0008) ordnet der Admin zu; ein
                     neues Foto würde dort an der Formatprüfung scheitern. */}
                 {plate.org_id ? null : !isCanonicalPlate(plate.plate_number) ? (
-                  <p className="flex items-start gap-3 text-[15px] text-secondary">
+                  <p className="flex items-start gap-3 text-callout text-secondary">
                     <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                     Dieses Kennzeichen wurde vor einer Formatumstellung gespeichert und wird vom
                     Admin anhand deines Fotos neu zugeordnet. Du musst nichts tun.
                   </p>
                 ) : plate.proof_image_url && plate.verification_status === "pending" ? (
-                  <p className="flex items-center gap-2 text-[15px] font-medium text-success">
+                  <p className="flex items-center gap-2 text-callout font-medium text-success">
                     <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                     Wird vom Admin geprüft
                   </p>
@@ -139,10 +140,10 @@ export default async function DashboardPage() {
         {hasNoContent || verifiedPlates.length === 0 ? (
           <div className="inset-group flex flex-col items-center gap-2 px-6 py-10 text-center">
             <Inbox className="h-9 w-9 text-secondary" aria-hidden="true" />
-            <p className="text-[17px] font-semibold">
+            <p className="text-body font-semibold">
               {hasNoContent ? "Keine Kennzeichen registriert" : "Kein verifiziertes Kennzeichen"}
             </p>
-            <p className="text-[15px] text-secondary">
+            <p className="text-callout text-secondary">
               {hasNoContent
                 ? "Registriere unten ein Kennzeichen, um Nachrichten zu sehen."
                 : "Schließe die Verifizierung ab, um Nachrichten zu lesen."}
@@ -158,12 +159,12 @@ export default async function DashboardPage() {
                   <div className="mb-2 flex items-center gap-3 px-1">
                     <span className="plate">{plate.plate_number}</span>
                     {plate.org_name && (
-                      <span className="truncate text-[15px] text-secondary">{plate.org_name}</span>
+                      <span className="truncate text-callout text-secondary">{plate.org_name}</span>
                     )}
                   </div>
                   <div className="inset-group">
                     {plateMessages.length === 0 ? (
-                      <p className="list-row text-[15px] text-secondary">
+                      <p className="list-row text-callout text-secondary">
                         Keine Nachrichten für dieses Kennzeichen.
                       </p>
                     ) : (
@@ -174,16 +175,14 @@ export default async function DashboardPage() {
                         return (
                           <article key={msg.id} className="list-row items-start">
                             <span
-                              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] text-white ${
-                                type?.urgent ? "bg-warning" : "bg-tint"
-                              }`}
+                              className={`mt-0.5 ${type?.urgent ? "sign sign-urgent" : "sign"}`}
                             >
                               <MessageTypeIcon icon={type?.icon} className="h-[18px] w-[18px]" />
                             </span>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-start gap-2">
                                 <div
-                                  className={`flex-1 space-y-0.5 text-[17px] leading-snug ${msg.read_at ? "" : "font-semibold"}`}
+                                  className={`flex-1 space-y-0.5 text-body leading-snug ${msg.read_at ? "" : "font-semibold"}`}
                                 >
                                   {entries.length > 0 ? (
                                     entries.map((entry) => <p key={entry.code}>{entry.text}</p>)
@@ -197,7 +196,7 @@ export default async function DashboardPage() {
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-0.5 text-[13px] text-secondary">
+                              <p className="mt-0.5 text-footnote text-secondary">
                                 {new Date(msg.created_at).toLocaleDateString("de-DE", {
                                   year: "numeric",
                                   month: "long",
@@ -237,6 +236,8 @@ export default async function DashboardPage() {
           Angezeigt werden Nachrichten ab 30 Tage vor der Registrierung des jeweiligen Kennzeichens.
           Ältere Nachrichten können an eine frühere Halterin oder einen früheren Halter gerichtet
           sein.
+          {messages.length === MESSAGE_LIST_LIMIT &&
+            ` Es erscheinen nur die neuesten ${MESSAGE_LIST_LIMIT}; alle enthält der Datenexport in den Einstellungen.`}
         </p>
       </section>
 
@@ -259,7 +260,7 @@ export default async function DashboardPage() {
             {endedPlates.map((plate) => (
               <div key={plate.id} className="list-row flex-col items-start gap-2">
                 <span className="plate opacity-50">{plate.plate_number}</span>
-                <p className="text-[15px] text-secondary">
+                <p className="text-callout text-secondary">
                   {plate.org_name
                     ? `${plate.org_name}: beendet, weil du an keinem Standort mehr Mitglied bist oder eine andere Person bestätigt wurde.`
                     : plate.verification_status === "superseded"

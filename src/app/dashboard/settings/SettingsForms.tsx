@@ -39,7 +39,7 @@ export default function SettingsForms() {
       <section>
         <h2 className="section-header">Passwort ändern</h2>
         {pwState.success ? (
-          <p className="inset-group p-4 text-[15px] text-success" role="status">
+          <p className="inset-group p-4 text-callout text-success" role="status">
             Passwort erfolgreich aktualisiert.
           </p>
         ) : (
@@ -89,7 +89,7 @@ export default function SettingsForms() {
               />
             </div>
             {pwState.error && (
-              <p className="text-[15px] text-danger" role="alert">
+              <p className="text-callout text-danger" role="alert">
                 {pwState.error}
               </p>
             )}
@@ -103,7 +103,7 @@ export default function SettingsForms() {
       <section>
         <h2 className="section-header">E-Mail-Adresse ändern</h2>
         {emailState.success ? (
-          <p className="inset-group p-4 text-[15px] text-success" role="status">
+          <p className="inset-group p-4 text-callout text-success" role="status">
             Bestätigungs-E-Mail an deine bisherige Adresse gesendet.
           </p>
         ) : (
@@ -124,7 +124,7 @@ export default function SettingsForms() {
               />
             </div>
             {emailState.error && (
-              <p className="text-[15px] text-danger" role="alert">
+              <p className="text-callout text-danger" role="alert">
                 {emailState.error}
               </p>
             )}
@@ -146,7 +146,7 @@ export default function SettingsForms() {
             type="button"
             onClick={handleExport}
             disabled={exportPending}
-            className="list-row w-full text-left text-[17px] text-tint active:opacity-60 disabled:opacity-40"
+            className="list-row w-full text-left text-body text-tint active:opacity-60 disabled:opacity-40"
           >
             {exportPending ? "Wird erstellt…" : "Export herunterladen"}
           </button>
@@ -181,7 +181,7 @@ export default function SettingsForms() {
             />
           </div>
           {deleteState.error && (
-            <p className="text-[15px] text-danger" role="alert">
+            <p className="text-callout text-danger" role="alert">
               {deleteState.error}
             </p>
           )}

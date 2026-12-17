@@ -130,6 +130,26 @@ describe("listMessagesForUser", () => {
     expect(messages.map((m) => m.message_text)).toEqual(["neuere", "ältere"]);
   });
 
+  it("liefert höchstens MESSAGE_LIST_LIMIT Nachrichten, die neuesten", async () => {
+    const { listMessagesForUser, MESSAGE_LIST_LIMIT } = await loadQueries();
+    const owner = await seedUser("user-owner", "owner@example.com");
+    await seedPlate(owner, "KA-AB-1234", { verified: true, status: "approved" });
+    // Älter als eine Stunde, sonst greift der Deckel je Kennzeichen (0005).
+    await withAdmin((client) =>
+      client.query(
+        `INSERT INTO messages (plate_number, message_text, created_at)
+         SELECT 'KA-AB-1234', 'nr ' || i, now() - make_interval(hours => i + 1)
+           FROM generate_series(1, $1::int + 1) AS i`,
+        [MESSAGE_LIST_LIMIT],
+      ),
+    );
+
+    const messages = await listMessagesForUser(owner);
+
+    expect(messages).toHaveLength(MESSAGE_LIST_LIMIT);
+    expect(messages[0].message_text).toBe("nr 1");
+  });
+
   it("liefert nichts für ein noch unverifiziertes Kennzeichen", async () => {
     const { listMessagesForUser } = await loadQueries();
     const owner = await seedUser("user-owner", "owner@example.com");

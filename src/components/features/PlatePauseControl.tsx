@@ -39,7 +39,7 @@ export default function PlatePauseControl({
   }
 
   return (
-    <div className="space-y-2 text-[15px]">
+    <div className="space-y-2 text-callout">
       {pausedUntil ? (
         <div className="flex flex-wrap items-center gap-3">
           <span className="flex items-center gap-1.5 text-secondary">
