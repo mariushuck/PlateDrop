@@ -13,6 +13,7 @@ import {
   listMyAdminOrgs,
   listMyMemberships,
   listPlatesForUser,
+  MESSAGE_LIST_LIMIT,
 } from "@/lib/db/queries";
 import type { Message } from "@/lib/db/types";
 import { messageEntries } from "@/lib/messages/catalog";
@@ -237,6 +238,8 @@ export default async function DashboardPage() {
           Angezeigt werden Nachrichten ab 30 Tage vor der Registrierung des jeweiligen Kennzeichens.
           Ältere Nachrichten können an eine frühere Halterin oder einen früheren Halter gerichtet
           sein.
+          {messages.length === MESSAGE_LIST_LIMIT &&
+            ` Es erscheinen nur die neuesten ${MESSAGE_LIST_LIMIT}; alle enthält der Datenexport in den Einstellungen.`}
         </p>
       </section>
 

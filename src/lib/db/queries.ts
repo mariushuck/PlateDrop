@@ -145,7 +145,10 @@ export function listPlatesForUser(userId: string): Promise<VerifiedPlate[]> {
  * `plate_id` ordnet jede Nachricht genau einer Kennzeichen-Zeile zu: dieselbe
  * Nummer kann öffentlich und in einer Organisation registriert sein. Der
  * Absendername kommt nur, wenn die Organisation ihn zeigt (0014).
+ * Höchstens {@link MESSAGE_LIST_LIMIT}; vollständig ist nur `exportUserData`.
  */
+export const MESSAGE_LIST_LIMIT = 200;
+
 export function listMessagesForUser(userId: string): Promise<Message[]> {
   return withUser(userId, async (client) => {
     const { rows } = await client.query<Message>(
@@ -157,8 +160,9 @@ export function listMessagesForUser(userId: string): Promise<Message[]> {
          LEFT JOIN org_sites os ON os.id = m.site_id
         WHERE vp.user_id = $1
           AND m.hidden_at IS NULL
-        ORDER BY m.created_at DESC`,
-      [userId],
+        ORDER BY m.created_at DESC
+        LIMIT $2`,
+      [userId, MESSAGE_LIST_LIMIT],
     );
     return rows;
   });
